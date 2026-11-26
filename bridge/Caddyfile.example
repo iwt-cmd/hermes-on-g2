@@ -1,0 +1,22 @@
+# TLS front for hermes-g2-bridge. The Even app's WebView wants a trusted
+# certificate, so the glasses app talks to https://hg2.hsm-hosting.com.
+# WebSockets (/g2) pass through reverse_proxy without extra config.
+#
+# hg2.hsm-hosting.com must resolve to this Caddy's LAN address for the phone
+# (split DNS / the DNS server handed out by WireGuard), so traffic stays on the
+# tunnel and never needs a public route.
+
+hg2.hsm-hosting.com {
+	# Use your existing wildcard cert, e.g.:
+	# tls /etc/caddy/certs/hsm-hosting.com.crt /etc/caddy/certs/hsm-hosting.com.key
+	# or reuse the snippet/import you already have for *.hsm-hosting.com.
+
+	# Only LAN + WireGuard clients. Adjust to your WireGuard subnet.
+	@outside not remote_ip 10.0.0.0/8 192.168.0.0/16 172.16.0.0/12
+	respond @outside 403
+
+	reverse_proxy 10.10.13.12:9135 {
+		# Long-lived WebSocket; keep it open while streaming.
+		flush_interval -1
+	}
+}

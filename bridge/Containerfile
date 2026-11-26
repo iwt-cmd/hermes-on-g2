@@ -1,0 +1,25 @@
+# Build with podman (see compose.yaml):
+#   podman-compose --env-file ../.env up -d --build --force-recreate
+# The base image is fully qualified so podman never prompts for a registry.
+FROM docker.io/library/python:3.12-slim
+
+# Set WITH_LOCAL_WHISPER=0 to skip faster-whisper (~150 MB) and rely on speaches only.
+ARG WITH_LOCAL_WHISPER=1
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HF_HOME=/data/hf
+
+WORKDIR /app
+COPY pyproject.toml ./
+COPY hermes_g2_bridge ./hermes_g2_bridge
+RUN pip install --no-cache-dir . \
+ && if [ "$WITH_LOCAL_WHISPER" = "1" ]; then pip install --no-cache-dir ".[local-whisper]"; fi \
+ && useradd --uid 10001 --home-dir /data --no-create-home --shell /usr/sbin/nologin bridge \
+ && mkdir -p /data && chown bridge /data
+
+USER bridge
+VOLUME ["/data"]
+EXPOSE 9135
+# No HEALTHCHECK here: podman builds OCI images by default, which drop it.
+# The healthcheck lives in compose.yaml instead.
+CMD ["hermes-g2-bridge"]

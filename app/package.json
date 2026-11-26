@@ -1,0 +1,26 @@
+{
+  "name": "hermes-on-g2",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Continue Hermes Agent chats on Even Realities G2 glasses.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc",
+    "sim": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js http://localhost:5173",
+    "qr": "evenhub qr -i $(hostname -I | awk '{print $1}') -p 5173",
+    "pack": "npm run build && evenhub pack app.json dist -o hermes-on-g2.ehpk",
+    "sim:auto": "node node_modules/@evenrealities/evenhub-simulator/bin/index.js http://localhost:5173 --automation-port 9898"
+  },
+  "dependencies": {
+    "@evenrealities/even_hub_sdk": "0.0.16"
+  },
+  "devDependencies": {
+    "@evenrealities/evenhub-cli": "0.2.0",
+    "@evenrealities/evenhub-simulator": "0.9.5",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  }
+}

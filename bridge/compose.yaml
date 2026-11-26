@@ -1,0 +1,40 @@
+# Run next to Hermes on 10.10.13.12 (rootless podman is fine; 9135 is unprivileged):
+#   podman-compose --env-file ../.env up -d --build --force-recreate
+#   podman-compose logs -f
+# Skip the CPU whisper fallback (smaller image):
+#   podman-compose --env-file ../.env build --build-arg WITH_LOCAL_WHISPER=0
+services:
+  hermes-g2-bridge:
+    build:
+      context: .
+      dockerfile: Containerfile
+      args:
+        WITH_LOCAL_WHISPER: ${WITH_LOCAL_WHISPER:-1}
+    image: localhost/hermes-g2-bridge:local
+    container_name: hermes-g2-bridge
+    restart: unless-stopped
+    ports:
+      - "9135:9135"
+    environment:
+      HERMES_URL: ${HERMES_URL:-http://10.10.13.12:9120}
+      HERMES_USER: ${HERMES_USER:-admin}
+      HERMES_DASH_PASSWORD: ${HERMES_DASH_PASSWORD:?set in .env}
+      BRIDGE_TOKEN: ${BRIDGE_TOKEN:?set in .env}
+      STT_PROVIDERS: ${STT_PROVIDERS:-speaches,local}
+      SPEACHES_URL: ${SPEACHES_URL:-http://10.10.13.100:8001}
+      SPEACHES_MODEL: ${SPEACHES_MODEL:-Systran/faster-distil-whisper-small.en}
+      LOCAL_WHISPER_MODEL: ${LOCAL_WHISPER_MODEL:-small}
+      STT_LANGUAGE: ${STT_LANGUAGE:-en}
+      HIDE_SOURCES: ${HIDE_SOURCES:-cron}
+      EVENT_LOG: ${EVENT_LOG:-}
+    volumes:
+      - bridge-data:/data   # whisper model cache, optional event log
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:9135/healthz',timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  bridge-data:

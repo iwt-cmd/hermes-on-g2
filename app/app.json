@@ -1,0 +1,21 @@
+{
+  "package_id": "com.selfhosted.hermesg",
+  "edition": "202601",
+  "name": "Hermes",
+  "version": "0.1.0",
+  "min_app_version": "2.2.10",
+  "min_sdk_version": "0.0.16",
+  "entrypoint": "index.html",
+  "permissions": [
+    {
+      "name": "network",
+      "desc": "Talks only to your own hermes-g2-bridge on your LAN to read and continue Hermes chats.",
+      "whitelist": ["https://hg2.hsm-hosting.com", "wss://hg2.hsm-hosting.com"]
+    },
+    {
+      "name": "g2-microphone",
+      "desc": "Records voice while you hold or double-tap, sent to your own bridge for transcription."
+    }
+  ],
+  "supported_languages": ["en"]
+}
